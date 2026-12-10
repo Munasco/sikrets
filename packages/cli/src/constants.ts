@@ -75,3 +75,27 @@ export const PROVIDER_URLS = {
   openai: { login: "https://platform.openai.com/login" },
   x: { login: "https://x.com/i/flow/login" },
 } as const;
+
+// ── Audit ─────────────────────────────────────────────────────────────────
+export const AUDIT = {
+  /** Saved reports live in ~/.sikrets/audits/<project>-<hash>.json (redacted, owner-only). */
+  dir: "audits",
+  /** Linear project that `sikrets audit --linear` files issues into. */
+  linearProject: "Security",
+  /** Marker written into each Linear issue so a re-run updates instead of duplicating. */
+  linearMarker: "sikrets-audit-id",
+  /** Coding agents Sikrets can drive, in the order it looks for them. */
+  agents: ["claude", "codex", "opencode"],
+  /** How long the agent review may take before Sikrets gives up on it. */
+  agentTimeoutMs: 15 * 60_000,
+  /** Package manager audits and GitHub calls. */
+  toolTimeoutMs: 90_000,
+  /** Files larger than this aren't scanned for keys. */
+  maxFileBytes: 1_000_000,
+  /** Fix links shown for account settings no API exposes. */
+  links: {
+    githubSecurity: "https://github.com/settings/security",
+    awsSso: "https://docs.aws.amazon.com/cli/latest/userguide/sso-configure-profile-token.html",
+    linearMcp: "https://mcp.linear.app/mcp",
+  },
+} as const;
