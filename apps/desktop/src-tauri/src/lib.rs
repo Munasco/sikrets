@@ -5,6 +5,8 @@
 // never logs a command's input or output. Values the person types (a login's password, a master
 // password) go to the CLI on stdin, never as arguments.
 
+mod unlock;
+
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -229,8 +231,12 @@ fn agent_show(app: AppHandle, x: f64, y: f64, width: f64, height: f64) -> Result
         return view.show().map_err(|e| e.to_string());
     }
     let window = app.get_window(MAIN).ok_or("No main window")?;
-    let url = WebviewUrl::External(agent_url()?);
-    window.add_child(WebviewBuilder::new(AGENT_LABEL, url), pos, size).map_err(|e| e.to_string())?;
+    let origin = agent_url()?;
+    let hook = app.clone();
+    let builder = WebviewBuilder::new(AGENT_LABEL, WebviewUrl::External(origin.clone()))
+        .initialization_script(unlock::page_script(&origin.origin().ascii_serialization()))
+        .on_navigation(move |url| unlock::on_navigation(&hook, AGENT_LABEL, origin.clone(), url));
+    window.add_child(builder, pos, size).map_err(|e| e.to_string())?;
     Ok(())
 }
 
